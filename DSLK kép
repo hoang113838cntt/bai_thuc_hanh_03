@@ -1,0 +1,221 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+    char hoten[30];
+    int masv;
+    float d1, d2, d3;
+} Data;
+
+typedef struct tagNode {
+    Data infor;
+    struct tagNode *prev;
+    struct tagNode *next;
+} Node;
+
+typedef struct {
+    Node *pHead;
+    Node *pTail;
+    int spt;
+} LList;
+
+void initList(LList *L) {
+    L->pHead = NULL;
+    L->pTail = NULL;
+    L->spt = 0;
+}
+
+int emptyList(LList L) {
+    return (L.spt == 0);
+}
+
+int insert_Head(LList *L, Data x) {
+    Node *pp = (Node*)malloc(sizeof(Node));
+    if (pp == NULL)
+        return 0;
+    pp->infor = x;
+    pp->prev = NULL;
+    pp->next = L->pHead;
+    if (emptyList(*L)) {
+        L->pHead = pp;
+        L->pTail = pp;
+    } else {
+        L->pHead->prev = pp;
+        L->pHead = pp;
+    }
+    L->spt++;
+    return 1;
+}
+
+int insert_Tail(LList *L, Data x) {
+    Node *pp = (Node*)malloc(sizeof(Node));
+    if (pp == NULL)
+        return 0;
+    pp->infor = x;
+    pp->next = NULL;
+    pp->prev = L->pTail;
+    if (emptyList(*L)) {
+        L->pHead = pp;
+        L->pTail = pp;
+    } else {
+        L->pTail->next = pp;
+        L->pTail = pp;
+    }
+    L->spt++;
+    return 1;
+}
+
+int insert_After(LList *L, int ma, Data x) {
+    Node *q = L->pHead;
+    while (q != NULL && q->infor.masv != ma) {
+        q = q->next;
+    }
+    if (q == NULL)
+        return 0;
+    Node *pp = (Node*)malloc(sizeof(Node));
+    if (pp == NULL)
+        return -1;
+    pp->infor = x;
+    pp->next = q->next;
+    pp->prev = q;
+    if (q->next != NULL) {
+        q->next->prev = pp;
+    } else {
+        L->pTail = pp;
+    }
+    q->next = pp;
+    L->spt++;
+    return 1;
+}
+
+int nhap(Data *x) {
+    printf("Nhap ma SV: ");
+    if (scanf("%d", &x->masv) != 1)
+        return 0;
+    if (x->masv <= 0) {
+        printf("Ma sinh vien khong hop le!\n");
+        return 0;
+    }
+    printf("Nhap ho ten: ");
+    scanf(" %29[^\n]", x->hoten);
+    printf("Nhap diem mon 1: ");
+    scanf("%f", &x->d1);
+    printf("Nhap diem mon 2: ");
+    scanf("%f", &x->d2);
+    printf("Nhap diem mon 3: ");
+    scanf("%f", &x->d3);
+    return 1;
+}
+
+void in(Data x) {
+    printf("Ten: %s, Ma: %d, Diem 1: %.2f, Diem 2: %.2f, Diem 3: %.2f\n",
+           x.hoten, x.masv, x.d1, x.d2, x.d3);
+}
+
+void processList(LList L) {
+    Node *pp = L.pHead;
+    if (emptyList(L)) {
+        printf("Danh sach rong!\n");
+        return;
+    }
+    while (pp != NULL) {
+        in(pp->infor);
+        pp = pp->next;
+    }
+}
+
+void processListReverse(LList L) {
+    Node *pp = L.pTail;
+    if (emptyList(L)) {
+        printf("Danh sach rong!\n");
+        return;
+    }
+    while (pp != NULL) {
+        in(pp->infor);
+        pp = pp->prev;
+    }
+}
+
+void freeList(LList *L) {
+    Node *pp;
+    while (L->pHead != NULL) {
+        pp = L->pHead;
+        L->pHead = L->pHead->next;
+        free(pp);
+    }
+    L->pTail = NULL;
+    L->spt = 0;
+}
+
+int main() {
+    LList L;
+    Data x;
+    int kt = 0;
+    int chon, ma, kq;
+    initList(&L);
+    do {
+        printf("\n===== CHUONG TRINH DSLK KEP SINH VIEN =====\n");
+        printf("1: Them nut vao dau danh sach\n");
+        printf("2: Them nut vao cuoi danh sach\n");
+        printf("3: Them nut vao sau mot nut khac\n");
+        printf("8: Duyet danh sach nguoc\n");
+        printf("9: Duyet danh sach xuoi\n");
+        printf("0: Thoat\n");
+        printf("Moi ban chon: ");
+        scanf("%d", &chon);
+        switch (chon) {
+            case 1:
+                printf("\nNhap thong tin sinh vien:\n");
+                if (nhap(&x)) {
+                    if (insert_Head(&L, x))
+                        printf("Da them vao dau danh sach!\n");
+                    else
+                        printf("Khong du bo nho!\n");
+                }
+                break;
+            case 2:
+                printf("\nNhap thong tin sinh vien:\n");
+                if (nhap(&x)) {
+                    if (insert_Tail(&L, x))
+                        printf("Da them vao cuoi danh sach!\n");
+                    else
+                        printf("Khong du bo nho!\n");
+                }
+                break;
+            case 3:
+                printf("\nNhap thong tin sinh vien:\n");
+                if (nhap(&x)) {
+                    printf("Nhap ma SV can chen sau: ");
+                    scanf("%d", &ma);
+
+                    kq = insert_After(&L, ma, x);
+
+                    if (kq == 1)
+                        printf("Them thanh cong!\n");
+                    else if (kq == 0)
+                        printf("Khong tim thay sinh vien!\n");
+                    else
+                        printf("Khong du bo nho!\n");
+                }
+                break;
+            case 8:
+                printf("\n===== DANH SACH NGUOC =====\n");
+                processListReverse(L);
+                break;
+            case 9:
+                printf("\n===== DANH SACH XUOI =====\n");
+                processList(L);
+                break;
+            case 0:
+                printf("Bye bye!\n");
+                kt = 1;
+                break;
+            default:
+                printf("Lua chon khong hop le!\n");
+        }
+    } while (kt == 0);
+
+    freeList(&L);
+
+    return 0;
+}
